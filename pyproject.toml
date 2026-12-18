@@ -1,0 +1,25 @@
+[project]
+name = "ai-labs"
+version = "0.1.0"
+description = "A public learning path from full stack developer to applied AI engineer and architect, one topic at a time."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+src = ["src", "00-python-basics", "03-fastapi-api", "04-embeddings", "05-rag"]
+extend-exclude = ["notes", "topics"]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+# Only test_*.py files are tests; scripts like prompt_test.py are not.
+python_files = ["test_*.py"]
