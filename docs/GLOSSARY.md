@@ -26,3 +26,28 @@ Added when a topic is done. Grouped by topic, newest last.
 | Docstring | A `"""text"""` note on the first line of a file, function or class. Like JSDoc | T00 | Every file and function |
 | Comprehension | A one-line loop that builds a list. Like `map()` and `filter()` | T00 | `cheap = [p for p in prices if p < 10]` |
 | Tuple | A list that cannot change after it is made: `(10, 20)`. Like a readonly TS tuple | T00 | `point` in `practice.py` |
+| Model | A program that makes a prediction from an input. Its rules are learned from examples, not written by hand | T01 | `openai/gpt-oss-20b` |
+| Weights | The numbers inside a model that it multiplies its input by. Learned in training; they decide every answer | T01 | Lesson section 1: the house price example |
+| Parameters | A model's weights and biases together. The size of a model is counted in parameters | T01 | gpt-oss-20b: about 21 billion |
+| Training | Showing a model many examples and nudging its weights after each one, so its guesses get better. Done by the model maker | T01 | Lesson section 1; we never train |
+| Open-weight model | A model whose weights are published, so anyone can download and run it | T01 | gpt-oss-20b, run by Groq |
+| LLM | Large Language Model. An AI model that reads text and writes the next tokens. It runs on the provider's servers, not on our computer | T01 | `openai/gpt-oss-20b` on Groq |
+| Provider | The company that runs the model and sells API access. Groq hosts models made by others; OpenAI hosts its own | T01 | Groq and OpenAI in `.env` |
+| Inference | Running a trained model to get an answer. Every API call is one inference | T01 | Each `chat.completions.create` call |
+| SDK | A ready-made package that makes the API calls for you. You call a function; it sends the request | T01 | `openai` Python package |
+| API key | The password that tells the provider who is calling. Kept in `.env`, never in code | T01 | `GROQ_API_KEY`, `OPENAI_API_KEY` |
+| python-dotenv | Package that reads `.env` into environment variables. Like the `dotenv` npm package. Used on a developer's machine; production sets real environment variables | T01 | `load_dotenv()` in every file |
+| Token | A small piece of text the model reads and writes. About 4 characters, or ¾ of a word | T01 | `response.usage` |
+| Input / output tokens | Input: what we send (prompt, history). Output: what the model writes. Both are charged; output usually costs more | T01 | 97 input / 110 output on Groq |
+| Reasoning tokens | Hidden thinking tokens a reasoning model writes before the answer. Not shown, but charged as output | T01 | 46 on Groq, 25 on OpenAI |
+| finish_reason | The field that says why the model stopped: `stop` (done), `length` (cut off at the token limit), `tool_calls`, `content_filter` | T01 | `choices[0].finish_reason` in `response_shape.py` |
+| usage | The part of the reply with the token counts: input, output, total, and sometimes reasoning | T01 | `response.usage` in `chat.py` |
+| Context window | The most tokens a model can handle in one request: system prompt, history, question and answer together | T01 | Why `chat_loop.py` trims history |
+| Temperature | Controls how random the answer is. 0: the same answer for the same input. Higher: more varied | T01 | `temperature.py`: Bean & Bliss 3 times at 0 |
+| System prompt | The developer's rules for the model, sent as the `system` message. The user does not see it | T01 | "Answer in 2 short sentences" |
+| Chat history | The list of earlier messages the app resends on every call, because the model has no memory | T01 | `messages` list in `chat_loop.py` |
+| Stateless | Each API call stands alone: the model keeps nothing between calls. The app must send everything it needs every time | T01 | Why `chat_loop.py` resends `messages` |
+| Sliding window | Keep the system prompt plus only the last few messages, so tokens and cost stay under control. The model forgets older details | T01 | `MAX_HISTORY = 4` |
+| Rate limit | How many requests or tokens the provider allows per minute or per day (RPM, RPD, TPM, TPD) | T01 | Groq Free plan limits |
+| OpenAI-compatible API | An API that accepts the same requests and sends back the same response shape as OpenAI's, so the OpenAI SDK can call it | T01 | Groq through `base_url` |
+| Revoke | Turn an API key off in the provider's dashboard, so nobody can use it. First step if a key leaks | T01 | Interview question 6 |

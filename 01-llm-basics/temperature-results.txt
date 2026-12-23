@@ -1,0 +1,8 @@
+=== Temperature 0 ===
+Run 1: Bean & Bliss
+Run 2: Bean & Bliss
+Run 3: Bean & Bliss
+=== Temperature 1 ===
+Run 1: BeanVista
+Run 2: Bean & Bloom
+Run 3: Bean & Bloom

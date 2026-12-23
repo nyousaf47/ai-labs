@@ -10,3 +10,9 @@ Model answers are in each topic's `NOTES.md`, under "Model answers".
 | T00-Q3 | When is `async` useful in Python, and when does it not help? | [notes](../00-python-basics/NOTES.md#model-answers) |
 | T00-Q4 | How do you structure a small Python service so it is easy to test? | [notes](../00-python-basics/NOTES.md#model-answers) |
 | T00-Q5 | How is Python dependency management different from npm? | [notes](../00-python-basics/NOTES.md#model-answers) |
+| T01-Q1 | What is a token, and why does it matter for cost? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T01-Q2 | What is a context window? What happens when a chat is longer than it? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T01-Q3 | When do you set temperature to 0? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T01-Q4 | Does an LLM remember earlier chats? How does a chatbot "remember"? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T01-Q5 | How would you design an app so you can switch LLM providers easily? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T01-Q6 | Where do you keep API keys, and what do you do if one is committed by mistake? | [notes](../01-llm-basics/NOTES.md#model-answers) |
