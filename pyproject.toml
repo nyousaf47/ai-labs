@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "A public learning path from full stack developer to applied AI engineer and architect, one topic at a time."
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+]
 
 [dependency-groups]
 dev = [
