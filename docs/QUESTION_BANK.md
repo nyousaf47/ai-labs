@@ -16,3 +16,9 @@ Model answers are in each topic's `NOTES.md`, under "Model answers".
 | T01-Q4 | Does an LLM remember earlier chats? How does a chatbot "remember"? | [notes](../01-llm-basics/NOTES.md#model-answers) |
 | T01-Q5 | How would you design an app so you can switch LLM providers easily? | [notes](../01-llm-basics/NOTES.md#model-answers) |
 | T01-Q6 | Where do you keep API keys, and what do you do if one is committed by mistake? | [notes](../01-llm-basics/NOTES.md#model-answers) |
+| T02-Q1 | What makes a good system prompt? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T02-Q2 | What is the difference between zero-shot and few-shot prompting? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T02-Q3 | How do you get reliable JSON out of an LLM? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T02-Q4 | Strict mode guarantees the schema. Why validate again in your code? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T02-Q5 | What do you do when the model returns bad output? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T02-Q6 | How would you test that a prompt still works after you change it? | [notes](../02-structured-output/NOTES.md#model-answers) |

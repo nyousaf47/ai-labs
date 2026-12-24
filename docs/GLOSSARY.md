@@ -51,3 +51,16 @@ Added when a topic is done. Grouped by topic, newest last.
 | Rate limit | How many requests or tokens the provider allows per minute or per day (RPM, RPD, TPM, TPD) | T01 | Groq Free plan limits |
 | OpenAI-compatible API | An API that accepts the same requests and sends back the same response shape as OpenAI's, so the OpenAI SDK can call it | T01 | Groq through `base_url` |
 | Revoke | Turn an API key off in the provider's dashboard, so nobody can use it. First step if a key leaks | T01 | Interview question 6 |
+| Prompt | The text we send to the model: instructions plus the input. The model's answer depends on how clear it is | T02 | `prompt_test.py`: vague vs clear |
+| Zero-shot | A prompt with no example. Works when the task is simple or a schema sets the format | T02 | `triage.py` system prompt |
+| One-shot / few-shot | A prompt with one example / a few examples of the expected output. Showing, not only telling. Each example adds input tokens | T02 | Clear prompt in `prompt_test.py` (one-shot) |
+| Hallucination | The model invents facts that are not in the input or not true, and says them with confidence | T02 | Vague prompt invented an email and a phone number |
+| Structured output | Getting the model's answer in a fixed shape (like JSON with set fields) that code can use | T02 | `Triage` reply in `triage.py` |
+| JSON schema | A standard description of a JSON shape: fields, types, allowed values, required fields | T02 | `Triage.model_json_schema()` |
+| JSON mode | `response_format` type `json_object`: the reply is always valid JSON, but the fields are not checked | T02 | Read in Groq docs; not tested |
+| Strict mode | `json_schema` with `strict: true`: the provider forces the reply to match the schema exactly while the model writes | T02 | `triage.py` on `gpt-oss-20b` |
+| Constrained decoding | How strict mode works: at each step, the provider removes the tokens that would break the schema before one is picked | T02 | Strict mode in `triage.py` |
+| Best-effort mode | `json_schema` with `strict: false`, the default: the model tries to follow the schema, but can miss it or return a `400` error | T02 | Read in Groq docs; we use strict mode |
+| Validation | Checking data against rules in our own code. Pydantic's `model_validate_json()` parses and checks in one step | T02 | Every reply in `triage()` |
+| Retry | Trying a failed call again. We retry once, then stop with a clear error, because each call costs time and tokens | T02 | `for attempt in range(2)` |
+| Regression test | A test that checks a change did not break something that worked before. For prompts: rerun the same samples after every change | T02 | `samples.py` before and after the urgency rules |

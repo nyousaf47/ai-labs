@@ -1,5 +1,7 @@
 # T02 — Prompts and structured output
 
+**Status:** LOCKED. Links checked 24 Dec 2026.
+
 **Goal:** write clear prompts, and get answers back as checked JSON that code can use. Explain prompt design and structured output in an interview.
 
 ## 1. Learn (45 min)
@@ -28,15 +30,15 @@ Build in small pieces and explain each piece out loud before committing.
 
 ## 3. Explain (30 min)
 
-`02-structured-output/README.md` (spoken, section by section):
+`02-structured-output/README.md`, `LESSON.md` and `NOTES.md` (see `AGENTS.md`, "Publishing a topic"):
 - what makes a prompt clear: role, rules, format, example
 - free text vs JSON mode vs strict JSON schema, and why code needs strict
 - why we still validate with Pydantic after strict mode
-- your 5 sample results: what worked, what did not
+- the 5 sample results: what worked, what did not
 
 ## 4. Interview prep (45 min)
 
-**Terms:** prompt, system prompt, zero-shot, few-shot, structured output, JSON schema, JSON mode, strict mode, validation, retry.
+**Terms:** prompt, system prompt, zero-shot, one-shot, few-shot, hallucination, structured output, JSON schema, JSON mode, strict mode, constrained decoding, validation, retry, regression test.
 
 **Questions:** answer out loud, then check them against the model answers in the notes.
 1. What makes a good system prompt?
@@ -50,6 +52,6 @@ Build in small pieces and explain each piece out loud before committing.
 
 - [ ] `02-structured-output/` pushed; no key in any commit
 - [ ] All 5 samples return a valid `Triage`, and you can explain every line
-- [ ] Folder README written
+- [ ] `README.md`, `LESSON.md` and `NOTES.md` written in `02-structured-output/`
 - [ ] 6 questions answered out loud and checked against the model answers
-- [ ] Notes for T02 written (`notes/T02_PROMPTS_STRUCTURED_OUTPUT.md`)
+- [ ] Glossary and question bank rows for T02 added

@@ -1,0 +1,78 @@
+# Recap
+
+Everything covered so far, in one file: one or two lines per idea. Read it to revise quickly. Each topic title opens its full lesson.
+A topic is added when it is done, newest last.
+
+## [T00 — Python basics](../00-python-basics/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **uv** | One tool for the project, packages and Python version. Like npm and nvm together |
+| **Virtual environment** | A private folder of packages for one project (`.venv`). Like `node_modules` |
+| **`pyproject.toml`, `uv.lock`** | The packages we chose, and the exact versions installed. `uv sync` installs them |
+| **How a file runs** | Top to bottom. Importing a file runs it too |
+| **`if __name__ == "__main__"`** | True only when the file is run directly, so an import does not start the program |
+| **Indentation** | Replaces curly brackets: the lines indented under a colon belong to it |
+| **Basic values** | `int`, `float`, `str`, `True`/`False`, `None`. Text with values inside: `f"Hello {name}"` |
+| **List** | Ordered, can change: `[1, 2]`. Like an array. `items[-1]` is the last item, `items[1:3]` is a slice |
+| **Tuple** | Ordered, cannot change: `(1, 2)`. For a small fixed group. Unpack it with `x, y = point` |
+| **Dict** | Keys and values: `{"name": "pen"}`. `d["key"]` fails if the key is missing, `d.get("key")` gives `None` |
+| **`if` / `elif` / `else`** | `elif` means "else if" |
+| **Loops** | `for x in items`. `enumerate()` adds the index, `.items()` gives keys and values, `range(1, 6)` is 1 to 5 |
+| **Comprehension** | `map` and `filter` in one line: `[p for p in prices if p < 10]` |
+| **Functions** | `def label(name: str) -> str:`. A default value makes a parameter optional. `return` gives a value back, `print` only shows it |
+| **Lambda** | A one-line function: `lambda p: p.price` is `p => p.price` |
+| **Type hints** | Labels for the editor. Python does not check them when the code runs |
+| **Classes** | `class B(A):` means B extends A |
+| **Pydantic** | Checks data when an object is created, like Zod. Bad data raises `ValidationError` |
+| **Required or optional field** | No default means required. `\| None` only allows the value `None` |
+| **Lax and strict types** | By default, Pydantic turns the text `"10"` into `10.0`. With `strict=True` it rejects it |
+| **async / await** | Lets other work run while we wait for a network or database. Does not help heavy CPU work |
+| **Event loop** | Runs the async code. We start it with `asyncio.run()`; `asyncio.gather()` is `Promise.all` |
+| **httpx** | HTTP calls, like `fetch`. `raise_for_status()` turns a 4xx or 5xx into an error |
+| **pytest** | Runs the `test_*` functions. `assert` checks a value, `pytest.raises` expects an error |
+| **Ruff** | Finds problems and formats code. Like ESLint and Prettier together |
+
+## [T01 — LLM basics](../01-llm-basics/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **Model and weights** | A function with learned numbers. The numbers are the weights |
+| **Training and inference** | Training sets the weights. Inference uses them to answer. Our API calls are only inference |
+| **LLM** | A model trained on a huge amount of text. It predicts the next token, one at a time |
+| **Provider** | The company that runs the model and sells access by API. Ours is Groq |
+| **API key and `.env`** | The key lives in `.env`, never in git. If it leaks, revoke it first |
+| **OpenAI-compatible API** | Same requests and replies as OpenAI, so one SDK calls many providers. The provider is a setting |
+| **Messages and roles** | `system` is our rules, `user` is the question, `assistant` is the model's answer |
+| **The reply** | Text in `choices[0].message.content`, token counts in `usage` |
+| **`finish_reason`** | Why the model stopped. `stop` is good, `length` means the answer was cut off |
+| **Failed calls** | The SDK raises an error for each status: 401 bad key, 404 wrong model, 429 over a limit |
+| **Token** | A small piece of text, about 4 characters. Cost and limits are counted in tokens |
+| **Hidden tokens** | Formatting and reasoning tokens count too. Read `usage`, never guess |
+| **Context window** | The most tokens one request can hold: prompt, history, question and answer together |
+| **Temperature** | How random the answer is. 0 for the same answer, higher for ideas. It is not quality |
+| **No memory** | Each call is separate. The app keeps the chat history and sends it every time |
+| **Sliding window** | Keep the system message and the last few messages. Costs less, but older details are forgotten |
+| **Rate limit** | How much we can use per minute or day. Over it, the API returns `429` |
+| **Models change** | Providers retire models. Keep the model name in `.env`, not in the code |
+
+## [T02 — Prompts and structured output](../02-structured-output/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **Structured output** | The answer comes back as data with set fields, so code can use it |
+| **Clear prompt** | Role, rules, format, example. What we leave out, the model guesses |
+| **System and user message** | Our instructions go in `system`, the customer's text in `user` |
+| **Zero-shot, one-shot, few-shot** | No example, one example, a few examples. Each example adds input tokens |
+| **Hallucination** | The model invents something and sounds sure. A narrow task and small output lower the risk |
+| **JSON mode** | Always valid JSON, but the fields are not checked |
+| **`Literal`** | Only these exact values: `Literal["low", "medium", "high"]`. Include `"other"` as a way out |
+| **JSON schema** | A standard description of a JSON shape. Pydantic makes it with `model_json_schema()` |
+| **Strict mode** | The provider forces the reply to match our schema. It is off unless we set `strict: True` |
+| **Constrained decoding** | How strict mode works: tokens that would break the schema cannot be picked |
+| **Strict schema rules** | Every field required, no extra fields. A value that can be missing is `str \| None`, with no default |
+| **Schema and prompt** | The schema sets the shape. The prompt sets the meaning, like what "high" urgency is |
+| **`model_validate_json()`** | Parses the reply and checks it in one step. We check even after strict mode |
+| **Retry once** | Catch `ValidationError`, try once more, then raise a clear error |
+| **Right format, wrong answer** | A reply can match the schema and still be wrong. No schema catches that |
+| **Regression test** | Run the same samples after every prompt or model change, to see if something else broke |
