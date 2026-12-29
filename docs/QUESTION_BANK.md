@@ -27,3 +27,19 @@ Model answers are in each topic's `NOTES.md`, under "Model answers".
 | T03-Q3 | Server-Sent Events vs WebSockets: when do you use each? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
 | T03-Q4 | How do you handle an LLM provider that is slow or down? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
 | T03-Q5 | How do you test an API that calls an LLM without paying for calls? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
+| T04-Q1 | What is an embedding, and why is it useful for search? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q2 | How do you choose a chunk size? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q3 | Why use pgvector instead of a separate vector database? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q4 | What is approximate nearest neighbour search, and what do you give up? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q5 | What happens if you change the embedding model after ingesting? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q6 | What is a vector, and how is it different from an embedding? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q7 | What is chunking, and why do we need it? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q8 | How does semantic search work, from document to result? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q9 | Keyword search or semantic search: when do you use which? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T04-Q10 | How do you measure if search is good? | [notes](../04-embeddings/NOTES.md#model-answers) |
+| T05-Q1 | Explain RAG to a non-technical client. | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q2 | Why use hybrid search instead of only vector search? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q3 | What does a reranker do, and what does it cost? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q4 | How do you stop the model from making up an answer? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q5 | A client says the bot gives wrong answers. How do you find out if it is retrieval or generation? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q6 | When is RAG the wrong choice? | [notes](../notes/T05_RAG_RETRIEVAL.md) |

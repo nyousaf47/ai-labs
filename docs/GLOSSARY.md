@@ -82,3 +82,35 @@ Added when a topic is done. Grouped by topic, newest last.
 | Timeout | The longest time we wait for a reply before we stop with an error | T03 | `timeout=30.0` in `llm.py` |
 | Mock | A fake that replaces a real part in a test, like the LLM call | T03 | `fake_triage` in `test_api.py` |
 | Dependency injection | A function receives what it needs from outside and does not create it. Easy to replace in tests | T03 | Read in docs (`Depends()`); not used yet |
+| Vector | An ordered list of numbers with a fixed length, like `[4, 3]`. It can be seen as an arrow with a direction and a length | T04 | Shape `(6, 384)` |
+| Embedding | A vector that a model makes from a text, so that texts with a similar meaning get close vectors. Every embedding is a vector, not every vector is an embedding | T04 | `model.encode()` in `embed_test.py` |
+| Dimension | How many numbers a vector has. Fixed by the model, not by the text | T04 | all-MiniLM-L6-v2: 384 |
+| Cosine similarity | A score for how close two vectors point: near 1 is the same meaning, near 0 is unrelated | T04 | `model.similarity()`: refund ↔ money back 0.56 |
+| Semantic search | Search by meaning: embed the question and find the closest chunks | T04 | `search_compare.py` |
+| Keyword search | Search by the same words. Misses a match when the words differ | T04 | "refund" vs "money back" |
+| Word piece | A word or part of a word, the unit a model reads. Our model reads at most 256; longer text is cut off silently | T04 | Why chunks stay at 100 words |
+| Chunk | A small piece of a longer text, stored and searched on its own, with its own vector. Best when it is about one thing | T04 | `chunk_compare.py` |
+| Chunk overlap | Words repeated at the start of the next chunk, so a sentence cut in the middle is not lost | T04 | 20 words in `chunk_fixed()` |
+| Vector database | A database that stores vectors and finds the closest ones to a query | T04 | Ours is PostgreSQL with pgvector, built in T05 |
+| pgvector | Postgres extension that adds a `vector` column type and vector search (`<=>` for cosine distance) | T04 | `vector(384)` column; built in T05 |
+| Nearest neighbour | The stored vector closest to the query vector | T04 | First item of `order` in `search_compare.py` |
+| Approximate nearest neighbour (ANN) | Search that checks only part of the data to be fast, and can sometimes miss the true closest one | T04 | HNSW in pgvector |
+| HNSW index | An ANN index: a graph in layers that the search jumps through, from long jumps to short ones | T04 | `USING hnsw (embedding vector_cosine_ops)`; built in T05 |
+| Recall | Of the true closest results, how many the search found | T04 | The cost of an ANN index |
+| Top k | The k best results of a search. With k = 3, the best 3 | T04 | We take 3 |
+| Recall@k | How often the right chunk is in the top k results. Measured with test questions | T04 | `search_compare.py`: 5 of 5 in the top 3 |
+| Ingesting | Preparing documents for search: cut, embed and store them, before any question | T04 | Embedding all chunks once in `search_compare.py` |
+| RAG | Retrieval-augmented generation: find the right document chunks first, then the LLM answers only from them | T05 | `answer.py`: hybrid → rerank → top 3 → Groq |
+| Retrieval | The search step of RAG: finding the chunks that can answer the question | T05 | `HybridIndex.search()` |
+| BM25 | Keyword scoring: a chunk scores higher when it has the question's words, especially rare ones | T05 | `rank-bm25` in memory; pg_textsearch in Postgres |
+| Full-text search | Search by words inside a database, with word cleaning (lowercase, roots, no small words) | T05 | pg_textsearch with `text_config='english'` |
+| pg_textsearch | Postgres extension (Tiger Data) for BM25 ranking: `ORDER BY text <@> 'query'` | T05 | `chunks_text_bm25` index |
+| Hybrid search | Run keyword and vector search, then merge the two lists | T05 | `hybrid.py` |
+| Reciprocal rank fusion (RRF) | Merge ranked lists by position: each list adds 1 / (60 + rank) to a chunk | T05 | `rrf()` in `hybrid.py` |
+| Bi-encoder | A model that turns one text into one vector; texts are embedded separately and compared | T05 | all-MiniLM-L6-v2 (T04) |
+| Cross-encoder | A model that reads two texts together and gives one relevance score; accurate but slow | T05 | ms-marco-MiniLM-L6-v2 |
+| Reranker | A second, more accurate step that re-sorts the top few search results | T05 | `rerank()`: top 10 → top 3 |
+| Citation | The id of a chunk the answer used, so the answer can be checked | T05 | `sources` in the `Answer` reply |
+| Grounding | Making the model answer only from given facts, not from memory | T05 | System prompt + citation check |
+| Query plan | How Postgres will run a query: which index, which scan. `EXPLAIN` shows it | T05 | `vector_plan()` in `pg_search.py` |
+| Sequential scan | Postgres reads every row. Cheaper than an index for small tables | T05 | 40 rows: Seq Scan cost 21.22 vs HNSW 44.30 |

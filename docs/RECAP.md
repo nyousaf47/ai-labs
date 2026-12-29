@@ -102,3 +102,25 @@ A topic is added when it is done, newest last.
 | **`TestClient`** | Calls the app in a test without starting a server. Like `supertest` |
 | **`monkeypatch`** | Replaces the LLM call with a fake for one test. Replace it where it is used |
 | **Dependency injection** | A function receives what it needs from outside. In FastAPI: `Depends()` |
+
+## [T04 — Embeddings and chunking](../04-embeddings/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **Vector** | An ordered list of numbers with a fixed length, like `[4, 3]`. Think of an arrow with a direction and a length |
+| **Embedding** | A vector that a model makes from a text. Similar meaning, close vectors |
+| **Dimension** | How many numbers a vector has. Fixed by the model, not by the text |
+| **Keyword, semantic, hybrid** | Keyword search finds the same words, semantic search the same meaning. Hybrid uses both |
+| **Ingest, then search** | Ingest once: cut, embed, store. Search: embed the question with the same model, take the closest |
+| **Cosine similarity** | How close two vectors point: near 1 is the same meaning, near 0 is unrelated. Not a percentage |
+| **Search always finds something** | There is always a closest chunk, even when no chunk has the answer |
+| **Input limit** | Every embedding model reads only so many tokens. Longer text can be cut off with no error |
+| **Chunk** | A small piece of a longer text, stored and searched on its own, with its own vector. Best with one topic |
+| **Overlap** | The last words repeat in the next chunk, so a sentence cut in the middle is not lost |
+| **Heading in the chunk** | Cut by heading, split long sections, put the heading back. Customers often use the heading's words |
+| **Top k** | Take the best few chunks, not only the first. The right one is often second or third |
+| **pgvector** | Vectors inside PostgreSQL. `<=>` is cosine distance: smallest first |
+| **Exact and approximate search** | Exact checks every row. Approximate checks some: faster, but it can miss a close one |
+| **HNSW** | An approximate index: a graph in layers, from long jumps to short steps |
+| **Recall, recall@k** | Of the right results, how many we found. Recall@k: how often the right chunk is in the top k |
+| **Changing the model** | Embed everything again. Old and new vectors cannot be compared |
