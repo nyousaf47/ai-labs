@@ -76,3 +76,29 @@ A topic is added when it is done, newest last.
 | **Retry once** | Catch `ValidationError`, try once more, then raise a clear error |
 | **Right format, wrong answer** | A reply can match the schema and still be wrong. No schema catches that |
 | **Regression test** | Run the same samples after every prompt or model change, to see if something else broke |
+
+## [T03 — AI API with FastAPI and streaming](../03-fastapi-api/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **Web API and endpoint** | A program that answers HTTP requests. An endpoint is one method and address, like `POST /triage` |
+| **Why an API in the middle** | A website can call it, and the API key stays on our server |
+| **FastAPI** | Python web framework, like Express with Zod built in. It makes a `/docs` page for free |
+| **Package** | Shared code in `src/ai_labs/`, imported by name. `uv sync` installs it, and changes work at once |
+| **Client on first use** | Create it in a function with `@cache`, not at import. Then tests need no key |
+| **Request body** | A Pydantic model as a parameter. Bad input gets a `422` before our code runs |
+| **`async def`** | For an async client with `await`. The server helps other users while it waits |
+| **Plain `def`** | For a sync client. FastAPI runs it in a separate thread |
+| **Blocking the event loop** | A sync call inside `async def` makes every user wait. 5 requests of 1 second took 5 seconds, not 1 |
+| **Streaming** | Send the answer in pieces as the model writes it. The model is not faster; the user starts reading sooner |
+| **Time to first token** | How long the user waits before they see anything |
+| **Server-Sent Events** | One-way messages from server to client over normal HTTP. Ours are `token`, `done` and `error` |
+| **WebSocket** | Both sides can send at any time. For live voice, not needed for a simple chat answer |
+| **`yield`** | Sends one item and keeps going. `return` ends the function |
+| **Timeout** | The SDK waits 10 minutes by default. We set 30 seconds, for each try |
+| **SDK retries** | Twice, for connection errors, `429` and `5xx`. Not for a wrong key or model name |
+| **422, 502, 503** | Bad input, a bad answer from the LLM, the LLM is not available |
+| **Error in a stream** | The status `200` is already sent, so we send an `error` event |
+| **`TestClient`** | Calls the app in a test without starting a server. Like `supertest` |
+| **`monkeypatch`** | Replaces the LLM call with a fake for one test. Replace it where it is used |
+| **Dependency injection** | A function receives what it needs from outside. In FastAPI: `Depends()` |

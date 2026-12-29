@@ -64,3 +64,21 @@ Added when a topic is done. Grouped by topic, newest last.
 | Validation | Checking data against rules in our own code. Pydantic's `model_validate_json()` parses and checks in one step | T02 | Every reply in `triage()` |
 | Retry | Trying a failed call again. We retry once, then stop with a clear error, because each call costs time and tokens | T02 | `for attempt in range(2)` |
 | Regression test | A test that checks a change did not break something that worked before. For prompts: rerun the same samples after every change | T02 | `samples.py` before and after the urgency rules |
+| Endpoint | One address of an API together with its HTTP method | T03 | `POST /triage` in `main.py` |
+| FastAPI | Python web framework that checks data with Pydantic and builds a `/docs` page. Like Express with Zod built in | T03 | `main.py` |
+| Decorator | A line starting with `@` above a function that adds something to it | T03 | `@app.get("/health")`, `@cache` |
+| Request body | The data a client sends with a `POST` request, usually JSON | T03 | `TriageRequest`, `ChatRequest` |
+| Status code | The number in an HTTP response that says how it went: `2xx` good, `4xx` the client's problem, `5xx` the server's problem | T03 | `422`, `502` and `503` |
+| Threadpool | A group of threads that run blocking code next to the event loop, so the server stays free. FastAPI uses it for plain `def` endpoints | T03 | `/triage` |
+| Streaming | Sending the answer in small pieces while the model writes it | T03 | `/chat/stream` |
+| Stream chunk | One small piece of a streamed answer. The new text is in `delta.content` | T03 | `async for chunk in stream` |
+| Server-Sent Events (SSE) | A standard for sending many messages from server to client over one HTTP response | T03 | `EventSourceResponse` |
+| WebSocket | A connection that stays open where both sides can send at any time | T03 | Read in docs; not used yet |
+| Time to first token (TTFT) | How long the user waits before the first piece of the answer appears | T03 | `ttft.py`: 0.48 s on average |
+| Generator | A function with `yield`: it gives back items one at a time and keeps going | T03 | `chat_stream()` |
+| Package | A folder of Python files that other code imports by name | T03 | `src/ai_labs/` |
+| src layout | Keeping the package inside a `src/` folder | T03 | `src/ai_labs/` |
+| Editable install | Installing our own package so that changes in its files work at once. Like `npm link` | T03 | `uv sync` |
+| Timeout | The longest time we wait for a reply before we stop with an error | T03 | `timeout=30.0` in `llm.py` |
+| Mock | A fake that replaces a real part in a test, like the LLM call | T03 | `fake_triage` in `test_api.py` |
+| Dependency injection | A function receives what it needs from outside and does not create it. Easy to replace in tests | T03 | Read in docs (`Depends()`); not used yet |

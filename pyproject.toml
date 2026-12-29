@@ -5,6 +5,7 @@ description = "A public learning path from full stack developer to applied AI en
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi[standard]>=0.170.1",
     "httpx>=0.29.0",
     "openai>=3.76.1",
     "pydantic>=2.14.4",

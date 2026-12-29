@@ -1,6 +1,6 @@
 # T03 — AI API with FastAPI and streaming
 
-Status: LOCKED. Links checked 9 Dec 2026.
+**Status:** LOCKED. Links checked 24 Dec 2026.
 
 **Goal:** put the T02 triage and a chat endpoint behind a web API, and stream answers word by word. Explain sync vs async and streaming in an interview.
 
@@ -52,6 +52,6 @@ Build in small pieces and explain each piece out loud before committing.
 
 - [ ] `03-fastapi-api/` pushed; no key in any commit
 - [ ] `/triage`, `/chat` and `/chat/stream` work, and tests pass without a key
-- [ ] Folder README written
+- [ ] `README.md`, `LESSON.md` and `NOTES.md` written in `03-fastapi-api/`
 - [ ] 5 questions answered out loud and checked against the model answers
-- [ ] Notes for T03 written (`notes/T03_FASTAPI_STREAMING.md`)
+- [ ] Glossary and question bank rows for T03 added

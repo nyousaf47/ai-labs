@@ -22,3 +22,8 @@ Model answers are in each topic's `NOTES.md`, under "Model answers".
 | T02-Q4 | Strict mode guarantees the schema. Why validate again in your code? | [notes](../02-structured-output/NOTES.md#model-answers) |
 | T02-Q5 | What do you do when the model returns bad output? | [notes](../02-structured-output/NOTES.md#model-answers) |
 | T02-Q6 | How would you test that a prompt still works after you change it? | [notes](../02-structured-output/NOTES.md#model-answers) |
+| T03-Q1 | Why stream LLM answers to the user? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
+| T03-Q2 | What is the difference between `def` and `async def` in FastAPI? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
+| T03-Q3 | Server-Sent Events vs WebSockets: when do you use each? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
+| T03-Q4 | How do you handle an LLM provider that is slow or down? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
+| T03-Q5 | How do you test an API that calls an LLM without paying for calls? | [notes](../03-fastapi-api/NOTES.md#model-answers) |
