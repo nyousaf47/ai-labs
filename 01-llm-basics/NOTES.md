@@ -102,23 +102,94 @@ Model, weights, parameters, training, open-weight model, LLM, provider, inferenc
 
 ## Model answers
 
+Try each question first: say or write the answer without looking, then compare. The questions alone are in the [README](README.md#interview-questions).
+
+Each answer is general: it answers the question, and nothing more. Under "More detail" are the follow-up questions, and **My example**: use it when someone asks "Have you done this?"
+
 **1. What is a token, and why does it matter for cost?**
-A token is a small piece of text that the model reads and writes. One token is about 4 characters, or about three quarters of a word. Long words are split into several tokens. It matters for cost because providers charge per token. They charge for input tokens and output tokens, and output is usually more expensive. Limits are counted in tokens too: the rate limits and the context window. There are also hidden tokens. In my test, I asked the same question on Groq and OpenAI. Groq used 97 input tokens, and OpenAI used 33. The difference was hidden formatting. Reasoning models also use hidden thinking tokens, and you pay for those too. So I never guess token counts from the text. I read them from the usage field in the API response.
+
+A token is a small piece of text that the model reads and writes. In English, it's about three quarters of a word. It matters because providers charge per token, for input and for output, and output usually costs more. Limits are counted in tokens too. So a shorter prompt and a shorter answer cost less.
+
+*Remember: about ¾ of a word. Pay for input and output.*
+
+<details>
+<summary>More detail</summary>
+
+- *Are there tokens I don't see?* Yes. Providers add hidden formatting, and reasoning models use hidden thinking tokens. I pay for those too.
+- *How do you know the real number?* I read it from the `usage` field in the API response. I don't guess from the text.
+- *My example:* I sent the same question to two providers. One counted 97 input tokens, the other 33. The difference was hidden formatting.
+</details>
 
 **2. What is a context window? What happens when a chat is longer than it?**
-A context window is the limit of a model. It is the most tokens the model can handle in one request. That includes the system prompt, the whole chat history, the new question, and the answer the model writes. The model has no memory. So the app sends the whole chat every time, and the chat gets bigger each turn. When it is bigger than the context window, the API returns an error. To manage this, we trim the chat. The simplest way is a sliding window: we always keep the system prompt, plus only the last few messages. I built this in my practice repo. It keeps the cost under control. But there is a trade-off: the model forgets older details. In my test, it forgot the user's name after two turns. Another option is to summarise the old messages, so the important details stay.
+
+A context window is the most tokens a model can handle in one request. It includes the system prompt, the chat history, the new question and the answer. If a chat gets too long, the API returns an error. So the app must make it shorter: keep only the last few messages, or summarise the old ones.
+
+*Remember: the limit of one request. Too long → trim or summarise.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why does a chat keep growing?* The model has no memory, so the app sends the whole chat every time.
+- *What is a sliding window?* Always keep the system prompt, plus only the last few messages.
+- *What is the trade-off?* The model loses older details. A summary keeps the important ones, but needs one more call.
+- *My example:* I built a chat with a sliding window. It kept the cost under control, but it forgot the user's name after two turns.
+</details>
 
 **3. When do you set temperature to 0?**
-Temperature controls how random the model's answer is. At 0, the model picks the most likely words, so the same input gives the same answer each time. I set it to 0 when I need the same output for the same input. For example: support answers, facts, pulling data out of text, or classifying messages. A support agent should not give a different answer every time. I use a higher value, like 0.7 or 1, when I want different ideas. For example: names or marketing text. I tested this. I asked for a coffee shop name 3 times at 0, and I got "Bean & Bliss" every time. At 1, I got different names. One thing to know: 0 is almost the same every time, but not 100%. Small differences can still happen.
+
+Temperature controls how random the answer is. I set it to 0 when I want the same answer for the same input, for example for support answers, classifying messages, or pulling data out of text. I use a higher value when I want different ideas, like names or marketing text. Even at 0, small differences can still happen.
+
+*Remember: 0 for the same answer, higher for ideas.*
+
+<details>
+<summary>More detail</summary>
+
+- *What happens at 0?* The model picks the most likely words.
+- *Does 0 make the answer true?* No. It makes the answer more stable, not more correct.
+- *My example:* I asked for a coffee shop name 3 times at 0, and got the same name every time. At 1, I got different names.
+</details>
 
 **4. Does an LLM remember earlier chats? How does a chatbot "remember"?**
-No. An LLM does not remember earlier chats. Each API call is separate. The model only sees what is in the current request. Nothing is saved between calls. So a chatbot "remembers" because the app keeps the history. The app keeps a list of messages: the system prompt, then every user message and every answer. It sends the whole list with each new message. I tested this in my practice repo. Without history, I gave a name, and on the next message the model did not know it. With the history list, it remembered. But the list grows every turn, so the cost grows too. And when it is bigger than the context window, the API returns an error. To fix this, we use a sliding window: we keep the system prompt and only the last few messages. Or we summarise the older messages.
+
+No. Each API call is separate, and the model sees only what is in that request. A chatbot "remembers" because the app saves the messages and sends the whole list again with every new message. So the list grows, and the cost grows too. When it gets too long, I trim it or summarise it.
+
+*Remember: the app remembers, not the model.*
+
+<details>
+<summary>More detail</summary>
+
+- *What is in the list?* The system prompt, then every user message and every answer.
+- *What happens if it gets too long?* It goes over the context window, and the API returns an error.
+- *My example:* without history, I told the model a name, and on the next message it did not know it. With the history, it did.
+</details>
 
 **5. How would you design an app so you can switch LLM providers easily?**
-I keep the provider out of the code. It is a setting. In my practice repo, I use the OpenAI Python SDK. Groq has an OpenAI-compatible API. That means it accepts the same requests and sends back the same response shape. So the same code calls both. In the .env file, I have one setting: LLM provider. For each provider, I keep its URL, key and model name. The code reads the setting and creates the client. To switch from Groq to OpenAI, I change one word in .env. The code does not change. This only works for compatible providers. For a provider that is not compatible, I would put all LLM calls behind one function in the code. The rest of the app calls only that function. Then a switch changes one place. Why does this matter? Prices change, providers go down, and models get retired. That happened to me: a model I picked was removed, and I fixed it by changing one name in .env.
+
+I keep the provider out of the code, as a setting. The URL, the key and the model name are in the configuration. Many providers accept the same API format, so I change the setting and the code stays the same. For a provider with a different format, I put all LLM calls behind one function, so only one place changes.
+
+*Remember: provider in settings, calls behind one function.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why does it matter?* Prices change, providers go down, and models are retired.
+- *Is it enough to change the setting?* No. Another model can answer differently, so I run my test messages again.
+- *My example:* I switch between two providers with one word in `.env`. Once, a model I used was removed, and I fixed it by changing one name there. I have not built the one-function version for a different format yet.
+</details>
 
 **6. Where do you keep API keys, and what do you do if one is committed by mistake?**
-I keep API keys in a .env file. The .env file is in .gitignore, so it is never committed. I commit a .env.example file instead. It has the variable names, but no real keys. To stop mistakes, there are tools that scan code for secrets before a commit, and GitHub's secret scanning can block a push that has a known key. If a key is committed by mistake, I revoke it first, right away. Revoke means I turn the old key off in the provider's dashboard, so nobody can use it. Then I make a new key and put it in .env. Speed matters. If the repo is public, I assume someone has already copied the key. Deleting the commit is not enough, because the key is still in the git history. Then I check the provider's usage page for any calls I did not make.
+
+I never put keys in the code. Locally, they are in a `.env` file that git ignores. If a key is committed by mistake, I revoke it first, right away, so nobody can use it. Then I make a new key. Deleting the commit is not enough, because the key is still in the git history. After that, I check the usage for calls I did not make.
+
+*Remember: revoke first → new key → check the usage.*
+
+<details>
+<summary>More detail</summary>
+
+- *How do others know which keys they need?* I commit a `.env.example` file with the names, but no real keys.
+- *How do you prevent it?* Tools can scan for secrets before a commit, and GitHub can block a push that has a known key.
+- *Why so fast?* If the repo is public, I assume that someone has already copied the key.
+</details>
 
 ## Practice questions
 

@@ -101,61 +101,80 @@ Endpoint, request body, status code, async, event loop, threadpool, streaming, s
 
 ## Model answers
 
-Short answers to say out loud. Open the longer one for more detail.
+Try each question first: say or write the answer without looking, then compare. The questions alone are in the [README](README.md#interview-questions).
+
+Each answer is general: it answers the question, and nothing more. Under "More detail" are the follow-up questions, and **My example**: use it when someone asks "Have you done this?"
 
 **1. Why stream LLM answers to the user?**
-An LLM writes its answer token by token. Without streaming, the user waits for the whole answer. With streaming, they start reading as soon as the first token is ready. The model is not faster, but the time to first token is shorter. In my practice project the gap was only about 0.15 seconds, because my answers were 2 to 3 sentences. It helps most with long answers. I don't use it for JSON, because code needs the complete object.
 
-*Remember: Same speed, earlier start.*
+An LLM writes its answer token by token. Without streaming, the user waits for the whole answer. With streaming, they start reading as soon as the first token is ready. The model is not faster, but the time to first token is shorter. It helps most with long answers. I don't use it for JSON, because code needs the complete object.
+
+*Remember: same speed, earlier start.*
 
 <details>
-<summary>Longer answer</summary>
+<summary>More detail</summary>
 
-An LLM writes its answer token by token. Without streaming, the user waits until the whole answer is ready, and sees nothing. With streaming, the server sends each token as soon as the model writes it. So the user starts reading much sooner. The important number is time to first token: how long the user waits before they see anything. Streaming does not make the model faster. The full answer takes about the same time. It only changes when the user starts reading. In my practice project, I built both: a normal chat endpoint and a streaming one with Server-Sent Events. I measured them 3 times. The full answer took 0.64 seconds on average. The first streamed token came after 0.48 seconds. The gap was small, because my answers were short, and my model is a reasoning model. It thinks first, so most of the wait is before the first token. Streaming helps most with long answers. Then the user sees text after half a second, instead of a spinner for many seconds.
+- *What is time to first token?* How long the user waits before they see anything.
+- *When does it help less?* With short answers, and with reasoning models, because they think before the first token.
+- *My example:* I built both ways and measured them 3 times. The full answer took 0.64 seconds on average, and the first streamed token came after 0.48. The gap was small, because my answers were only 2 to 3 sentences.
 </details>
 
 **2. What is the difference between `def` and `async def` in FastAPI?**
-An `async def` endpoint runs on the main thread. I use an async client with `await`, so the main thread is free while we wait. A `def` endpoint runs on a helper thread, so a sync client is fine there. The mistake is a sync client inside `async def`: if user A calls it, user B waits too, even for `/health`. In my practice project, `/chat` is `async def` with the async client, and `/triage` is `def`, because it uses the sync client.
 
-*Remember: The client decides: `await` → `async def`, no `await` → `def`.*
+An `async def` endpoint runs on the event loop. I use it with an async client and `await`, so the server can help other users while it waits. A `def` endpoint runs in a separate thread, so a normal blocking client is fine there. The mistake is a blocking client inside `async def`: then every other user waits too.
+
+*Remember: the client decides: `await` → `async def`, no `await` → `def`.*
 
 <details>
-<summary>Longer answer</summary>
+<summary>More detail</summary>
 
-Both make an endpoint. The difference is how FastAPI runs them. An `async def` endpoint runs on the event loop. Inside it, I use `await` for slow work, like an LLM call. While one request waits, the server handles other requests. A plain `def` endpoint is for blocking code. FastAPI runs it in a separate thread, so it does not block the server. In my practice project, I used both. My chat endpoint uses the async OpenAI client with `await`, so it is `async def`. My triage endpoint calls my older code, which uses the normal sync client. So it is a plain `def`. The mistake to avoid is a blocking call inside `async def`. FastAPI runs that directly on the event loop, so the whole server waits until the call finishes. Every other user waits too. So my rule is: match the endpoint to the client. Async client, `async def`. Sync client, plain `def`.
+- *What is the rule?* Match the endpoint to the client. Async client, `async def`. Sync client, plain `def`.
+- *Why is the mistake hard to see?* With one user, everything works. The problem starts when many people use it.
+- *My example:* my chat endpoint is `async def`, because it uses the async client. Another endpoint calls older code with the sync client, so it is a plain `def`.
 </details>
 
 **3. Server-Sent Events vs WebSockets: when do you use each?**
-SSE is one-way: the server sends events to the client over normal HTTP. A WebSocket is two-way: both sides can send at any time. For a chat answer, SSE is enough, because the user sends one question and gets one stream back. I used SSE in my practice project. I would use a WebSocket when the client must also send data while the server is responding, like a live chat between people. I have not built one yet.
+
+SSE is one-way: the server sends events to the client over normal HTTP. A WebSocket is two-way: both sides can send at any time. For a chatbot answer, SSE is enough, because the user sends one question and gets one stream back. I would use a WebSocket when both sides must send at the same time, like a live chat between people.
 
 *Remember: SSE is a radio, a WebSocket is a phone call.*
 
 <details>
-<summary>Longer answer</summary>
+<summary>More detail</summary>
 
-Server-Sent Events, or SSE, is one-way. The client sends one request, and the server sends back many small messages over the same connection. It is normal HTTP. That fits LLM answers well: the user sends one question, and the server streams the answer back. I used SSE in my practice project. My stream endpoint sends each token as an event, and a "done" event at the end. WebSockets are two-way. Both sides can send messages at any time, over one open connection. I would use WebSockets when the client also needs to send data while the server is talking. For example, a live chat where the user can stop the answer, or real-time voice. I have not built a WebSocket app yet. For a normal chatbot answer, SSE is simpler, because it is plain HTTP and needs nothing special on the server.
+- *Why start with SSE?* It is simpler: plain HTTP, and nothing special on the server.
+- *What about voice?* Both sides send all the time, so a two-way connection fits better.
+- *My example:* I used SSE. My endpoint sends each token as an event, and a "done" event at the end. I have not built a WebSocket app yet.
 </details>
 
 **4. How do you handle an LLM provider that is slow or down?**
-First, I set a timeout of 30 seconds, because the SDK waits 10 minutes by default. Second, the SDK retries 2 times by itself, for example on a rate limit or a server error. Third, if it still fails, my API returns a 503 with a simple message. I don't show the provider's error, because it can contain private details. In a stream, the 200 is already sent, so I send an error event. The next step would be to switch to a second provider automatically. Today I can change it in the settings.
 
-*Remember: Timeout, retry, 503, second provider.*
+I plan for it, because it will happen. First, I set a short timeout, so the user does not wait for minutes. Second, I retry a few times for errors that can pass, like a rate limit or a server error. Third, if it still fails, I return a clear error, like a 503 with a simple message. For an important app, I would add a second provider.
+
+*Remember: timeout, retry, 503, second provider.*
 
 <details>
-<summary>Longer answer</summary>
+<summary>More detail</summary>
 
-I plan for it, because it will happen. First, a timeout. The OpenAI SDK waits up to 10 minutes by default. A user will not wait that long, so I set 30 seconds. Second, retries. The SDK already retries 2 times on rate limits and server errors. Third, a clear error for the user. In my practice project, I catch the SDK's API error. Then my API returns a 503 with a short message: the AI service is not available, please try again later. No stack trace. For a streaming endpoint it is different. The status is already 200 when streaming starts, so I send an error event inside the stream instead. I tested this. I put a fake model name in my settings, and I got a 503 on triage, and an error event on the stream. A next step I would add is a second provider. My code already switches provider through settings, so the app could fall back to it when the first one is down.
+- *Which errors do you not retry?* A wrong key or a wrong model name. The next try fails too.
+- *Why not show the provider's error?* It can contain private details.
+- *What is different in a stream?* The status 200 is already sent, so I send an error event inside the stream.
+- *My example:* the OpenAI SDK waits 10 minutes by default, so I set 30 seconds. It also retries 2 times by itself. I tested with a fake model name and got the 503, and the error event in the stream. Today I switch the provider in the settings, not automatically.
 </details>
 
 **5. How do you test an API that calls an LLM without paying for calls?**
-I test my own code with a fake LLM. FastAPI's `TestClient` calls my API without starting a server. pytest's `monkeypatch` replaces the LLM function with a fake one. One fake returns a good answer, so I expect a 200. Another raises an error, so I expect a 503. An empty message must give a 422. No real call is made, so it is free. To test the quality of the answers, I need real calls, so I run a small fixed set of messages when the prompt or the model changes.
 
-*Remember: Fake LLM for my code, real LLM for the answers.*
+I replace the LLM call with a fake one in the tests. One fake returns a good answer, so I expect a 200. Another raises an error, so I expect a 503. Bad input must give a 422. No real call is made, so the tests are free and fast. To check the quality of the answers, I need real calls, so I run a small fixed set of messages when the prompt or the model changes.
+
+*Remember: fake LLM for my code, real LLM for the answers.*
 
 <details>
-<summary>Longer answer</summary>
+<summary>More detail</summary>
 
-I split it into two kinds of tests. The first kind tests my own code: the routes, the input checks and the error codes. These need no LLM. In my practice project, I use FastAPI's TestClient. It calls the app without starting a server. Then I replace the LLM function with a fake, using pytest's monkeypatch. One fake returns a fixed answer. Another raises an error, as if the provider is down. So I can check that I get a 200, a 422 for an empty message, and a 503 when the provider fails. No call is made, so it costs nothing. One detail: I replace the function where it is used, in my main file, not where it is defined. I also made sure importing the code needs no key. I proved it by running the tests with a fake key, and all 4 passed. The second kind tests the answer quality. That needs real calls, so I keep a small fixed set of test messages and run it only when the prompt changes.
+- *How do you do it in FastAPI?* `TestClient` calls the app without starting a server, and pytest's `monkeypatch` replaces the LLM function.
+- *What is a common mistake?* Replacing the function where it is defined. I must replace it where it is used.
+- *How do the tests run without a key?* The client is created on first use, not on import.
+- *My example:* my 4 API tests passed with a fake key. That proved that no real call was made.
 </details>
 
 ## Practice questions

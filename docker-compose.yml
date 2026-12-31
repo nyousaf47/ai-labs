@@ -1,0 +1,33 @@
+# Local PostgreSQL for the labs (T04–T07): pgvector + pg_textsearch.
+# Start: docker compose -f ai-labs/docker-compose.yml up -d --build
+# The user and password are for this local container only, not a secret.
+
+# Project name: groups the container and volume under "ai-labs" in Docker Desktop.
+name: ai-labs
+
+services:
+  ai-labs-postgres:
+    build: docker/postgres
+    # Image name and tag: what is inside. Keep the versions in step with
+    # docker/postgres/Dockerfile.
+    image: ai-labs-postgres:pgv1.0.0-pg18-trixie-ts1.6.1
+    # Not "ai-labs-...": Docker Desktop hides the group name at the start.
+    container_name: labs-postgres
+    command: postgres -c shared_preload_libraries=pg_textsearch
+    environment:
+      POSTGRES_USER: labs
+      POSTGRES_PASSWORD: labs
+      POSTGRES_DB: labs
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labs -d labs"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+    name: ai-labs-postgres-data

@@ -91,20 +91,81 @@ uv, pyproject.toml, virtual environment, lock file, dev dependencies, type hints
 
 ## Model answers
 
+Try each question first: say or write the answer without looking, then compare. The questions alone are in the [README](README.md#interview-questions).
+
+Each answer is general: it answers the question, and nothing more. Under "More detail" are the follow-up questions, and **My example**: use it when someone asks "Have you done this?"
+
 **1. Why use a virtual environment?**
-A virtual environment is a private folder of packages for one project. In my practice repo, uv created it as `.venv`. It's like `node_modules` in JavaScript. Without it, Python installs packages for the whole computer. Then two projects may need different versions of the same package, and one can break the other. With a virtual environment, each project keeps its own versions. The exact versions are saved in `uv.lock`, so anyone who runs `uv sync` gets the same setup. I don't commit `.venv` to git. I commit `pyproject.toml` and `uv.lock`, and the environment is rebuilt from them.
+
+A virtual environment is a private folder of packages for one project, like `node_modules` in JavaScript. Without it, Python installs packages for the whole computer. Then two projects can need different versions of the same package, and one can break the other. With it, each project keeps its own versions.
+
+*Remember: one project, its own packages.*
+
+<details>
+<summary>More detail</summary>
+
+- *Do you commit it to git?* No. I commit `pyproject.toml` and the lock file, and rebuild the environment from them.
+- *What does the lock file do?* It saves the exact versions, so everyone gets the same setup.
+- *My example:* I use uv. It creates the environment as `.venv`, and `uv sync` installs the exact versions from `uv.lock`.
+</details>
 
 **2. What does Pydantic give you that type hints alone do not?**
-Type hints only describe the types. Python does not check them when the code runs. My editor can warn me, but bad data still passes. Pydantic checks the data when I create an object. In my practice repo, I built a Product model with name, price and in_stock. I added a rule: price must be greater than 0. When I passed price -1, Pydantic raised a ValidationError. It told me the field, the reason and the bad value. A missing field also failed. It can also convert safe values. When I sent the price as the text "10", it became the number 10.0. This is called lax mode. It works like Zod in TypeScript. It matters for API data, because data from outside is not always correct. I wrote pytest tests for these cases.
 
-**3. When is async useful, and when does it not help?**
-Async helps when the program waits for something outside, like an API or a database. While one call waits, the event loop can run other work. So if I need ten API calls, I can run them at the same time with `asyncio.gather()`. Async does not help when the work is heavy on the CPU, like a big calculation. There is nothing to wait for. It also does not help if I call a blocking function inside async code, like time.sleep. That blocks the whole event loop. In my practice repo, I used async with httpx to fetch products from a test API. It was only one call, so async did not make it faster. In Python I start the event loop myself with asyncio.run(). In Node it is already running.
+Type hints only describe the types. Python does not check them when the code runs, so bad data still passes. Pydantic checks the data when I create an object. If something is wrong, it raises an error with the field, the reason and the bad value. This matters for data from outside, like an API. It's like Zod in TypeScript.
+
+*Remember: type hints describe, Pydantic checks.*
+
+<details>
+<summary>More detail</summary>
+
+- *What else can it do?* Rules, like "price must be greater than 0", and safe conversion, like the text "10" to the number 10.0. That is called lax mode.
+- *What does it not check?* If the data is true. A wrong price in the right format still passes.
+- *My example:* I built a Product model with a price rule. Price -1 and a missing field both raised a `ValidationError`, and I wrote tests for these cases.
+</details>
+
+**3. When is `async` useful in Python, and when does it not help?**
+
+Async helps when the program waits for something outside, like an API or a database. While one call waits, other work can run. So ten API calls can run at the same time. It does not help with heavy CPU work, because there is nothing to wait for. And a blocking call inside async code stops everything else.
+
+*Remember: good for waiting, not for calculating.*
+
+<details>
+<summary>More detail</summary>
+
+- *How do you run many calls together?* With `asyncio.gather()`.
+- *What is a blocking call?* A call that does not give control back while it waits, like `time.sleep()`. It blocks the whole event loop.
+- *What is different from Node?* In Node, the event loop is already running. In Python, I start it with `asyncio.run()`.
+- *My example:* I used async with httpx to fetch products from an API. It was only one call, so async did not make it faster.
+</details>
 
 **4. How do you structure a small Python service so it is easy to test?**
-I split the code by job. Models go in one file, with Pydantic. Logic goes in small functions. The entry file only connects the pieces. In my practice repo, models.py has the Product model. fetch.py has fetch_products, which calls the API, and cheapest, which sorts the products. They are separate, so I can test cheapest without the internet. The main function and the `if __name__ == "__main__"` line only start the program, so importing the file in a test does not run it. Test files start with test_, so pytest finds them. I wrote four tests for the Product model: good data, bad price, missing field, and price as text. For a bigger service, I would split it into folders: API routes, services for the logic, providers for outside APIs, and models. Tests sit in their own folder.
+
+I split the code by job. Data models go in one file, the logic goes in small functions, and calls to outside APIs stay separate. The main file only connects the pieces. So I can test the logic without the internet, a database or a key.
+
+*Remember: one job per piece, outside calls separate.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why does `if __name__ == "__main__"` help?* The program does not start when a test imports the file.
+- *What about a bigger service?* I use folders: API routes, services for the logic, providers for outside APIs, and models. Tests have their own folder.
+- *My example:* one function fetches products from an API, and another finds the cheapest one. They are separate, so the second one can be tested without the internet.
+</details>
 
 **5. How is Python dependency management different from npm?**
-In JavaScript, I use npm for packages and nvm for Node versions. In Python, I used uv, and it does both. pyproject.toml is like package.json. uv.lock is like package-lock.json. The .venv folder is like node_modules. One big difference: npm always installs packages inside the project. Python installs them for the whole computer, unless I use a virtual environment. That's why every project needs one, and uv creates it for me. Dev tools like pytest and ruff go in a dev group, like devDependencies. Python has no scripts block like npm. I run tools with uv run, for example uv run pytest. The older Python way is pip with a requirements file. uv puts all of this in one tool, and it is very fast.
+
+The biggest difference is where packages go. npm installs them inside the project. Python installs them for the whole computer, unless I use a virtual environment. A modern tool like uv handles this for me. `pyproject.toml` is like `package.json`, `uv.lock` is like `package-lock.json`, and `.venv` is like `node_modules`.
+
+*Remember: npm is per project, Python needs a virtual environment.*
+
+<details>
+<summary>More detail</summary>
+
+- *What about versions of the language?* In JavaScript I use nvm for Node versions. uv manages packages and Python versions.
+- *Where do dev tools go?* In a dev group, like `devDependencies`.
+- *Is there a scripts block?* uv has none like npm's. I run tools with `uv run`, for example `uv run pytest`.
+- *What is the older way?* pip with a requirements file.
+</details>
 
 ## Practice questions
 

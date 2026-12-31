@@ -96,23 +96,93 @@ Prompt, system prompt, zero-shot, one-shot, few-shot, hallucination, structured 
 
 ## Model answers
 
+Try each question first: say or write the answer without looking, then compare. The questions alone are in the [README](README.md#interview-questions).
+
+Each answer is general: it answers the question, and nothing more. Under "More detail" are the follow-up questions, and **My example**: use it when someone asks "Have you done this?"
+
 **1. What makes a good system prompt?**
-A good system prompt has four parts: role, rules, format and example. The role tells the model what its job is. For example: "You are a triage assistant. You never reply to the customer." The rules are a short bullet list, with the must-dos at the top. In my test, I defined what high, medium and low urgency mean. The format says what to return. I asked for only JSON. The example shows one line of the JSON I expect. Instructions go in the system prompt, and the customer's message goes in the user message. So the model never mixes up the customer's text with my instructions. I tested this. With a vague prompt, the model wrote a long reply and invented an email and a phone number. With a clear system prompt, it returned one line of JSON with the right category, and it invented nothing.
+
+A good system prompt has four parts: the role, the rules, the format and an example. The role says what the model's job is. The rules are short, with the most important ones first. The format says what to return, and the example shows it. The instructions go in the system prompt, and the customer's text goes in the user message.
+
+*Remember: role, rules, format, example.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why keep the customer's text separate?* It helps the model see what is an instruction and what is only data.
+- *How do you write clear rules?* I define the words. Don't only say "urgent": say what high, medium and low mean.
+- *My example:* with a vague prompt, the model wrote a long reply and invented an email and a phone number. With a clear one, it returned one line of JSON and invented nothing.
+</details>
 
 **2. What is the difference between zero-shot and few-shot prompting?**
-Zero-shot means the prompt has no example. One-shot means one example. Few-shot means a few examples. Examples show the model what I want, instead of only telling it. In my test, my vague prompt had no instructions and no example. The model wrote a long reply and invented an email, a phone number and a refund time. Then I wrote a clear system prompt with a role, rules, a format and one example. So it was one-shot. The result was one clean line of JSON. Later, in my triage code, I used strict mode with a JSON schema. There I removed the example, so it was zero-shot. It still worked, because the schema already sets the format. So I use zero-shot when the task is simple or a schema sets the format. I use few-shot when the style or the edge cases are hard to explain in words. But examples add tokens, so every call costs a bit more.
+
+Zero-shot means there is no example in the prompt. One-shot means one example, and few-shot means a few. I start with zero-shot when the task is simple. I use few-shot when the style or the special cases are hard to explain in words, because examples show the model what I want. But every example adds tokens, so each call costs more.
+
+*Remember: no example or a few. Examples show, but cost tokens.*
+
+<details>
+<summary>More detail</summary>
+
+- *When is zero-shot enough?* For a simple task, or when a JSON schema already sets the format.
+- *What makes good examples?* Different cases, also the difficult ones. They must follow my own rules.
+- *My example:* I used one example to get clean JSON. Later I added a strict JSON schema and removed the example, and it still worked.
+</details>
 
 **3. How do you get reliable JSON out of an LLM?**
-I use three layers, and then a retry. First, a clear prompt. It tells the model what to put in the answer: the category, the urgency and a short summary. Second, strict mode. I write a Pydantic model, for example `Triage`, with fixed choices and required fields. I turn it into a JSON schema and send it to Groq with strict set to true. Strict mode forces the model to return exactly that shape. I also use temperature 0. Third, I check the reply with Pydantic. The same model validates it and gives me a Python object. So the schema and the check always match. If the check fails, I retry once. If it fails again, I stop with a clear error. I don't retry forever. I tested this. All 5 of my sample messages returned valid JSON. I also sent a fake bad reply with a wrong category and missing fields. Pydantic caught all three errors, and the code stopped with a clear message.
+
+I use three layers. First, a clear prompt says what to put in each field. Second, strict mode with a JSON schema makes the model return exactly that shape. Third, my code checks the reply, for example with Pydantic. If the check fails, I retry once. If it fails again, I stop with a clear error.
+
+*Remember: prompt → strict schema → check → retry once.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why one Pydantic model for both?* It makes the schema and also checks the reply, so the two always match.
+- *Does valid JSON mean a right answer?* No. It checks the shape, not the truth.
+- *My example:* I built this to sort support messages. All 5 test messages returned valid JSON. I also sent a fake bad reply, and Pydantic caught all three errors in it.
+</details>
 
 **4. Strict mode guarantees the schema. Why validate again in your code?**
-Strict mode is a promise from the provider. But I don't trust one layer alone, so my code checks the reply again with Pydantic. A reply can still be bad. For example, it can be cut off before the JSON ends. The provider can have a bug. Or later I switch to a model or provider that has no strict mode. Without a check, bad data goes into my app. So I use `model_validate_json`. If the reply is wrong, it raises a validation error. My code catches it, retries once, and then stops with a clear error. The second reason: I need a Python object anyway. The reply is only text. Pydantic parses it and checks it in one step, and gives me a `Triage` object. Then my code reads `result.urgency` safely. I tested the check. I sent a fake reply with a wrong category and two missing fields. Pydantic caught all three errors.
+
+Because I don't trust only one layer. A reply can still be cut off before the end, the provider can have a bug, or later I may use a model with no strict mode. Without a check, bad data goes into my app. Also, the reply is only text. Validation turns it into an object that my code can use safely.
+
+*Remember: cut off, bug, other model. And text → object.*
+
+<details>
+<summary>More detail</summary>
+
+- *What happens when the check fails?* My code catches the error, retries once, and then stops with a clear error.
+- *What can validation not catch?* A wrong answer in the right format, like the wrong category.
+- *My example:* I sent a fake reply with a wrong category and two missing fields. Pydantic caught all three errors.
+</details>
 
 **5. What do you do when the model returns bad output?**
-First, I check what kind of bad output it is. If the format is wrong, Pydantic catches it. My code catches the validation error and logs which attempt failed and why. Then it retries once. If it fails again, it stops with a clear error. I retry only once, because each call costs time and tokens. At temperature 0, the same input often gives the same output, so more retries don't help much. In a real app, I would then send the message to a human. I tested this. I put a fake bad reply in my code. Both attempts failed, and the code stopped with "Triage failed after 2 attempts". The second kind is harder: the format is right, but the answer is wrong. Pydantic can't catch that. In my test, a message had two problems, but my schema allows one category. So one problem was lost. I find this kind with a fixed set of test messages, and I fix it in the prompt or the design.
+
+There are two kinds. If the format is wrong, my code catches it, retries once, and then stops with a clear error or sends it to a person. If the format is right but the answer is wrong, code can't see it. I find those with a fixed set of test messages, and then I fix the prompt or the design.
+
+*Remember: wrong format → retry. Wrong answer → test set, then fix the prompt.*
+
+<details>
+<summary>More detail</summary>
+
+- *Why retry only once?* Each call costs time and tokens. At temperature 0, the next reply is often the same.
+- *What do you log?* Which attempt failed, and why.
+- *My example:* one message had two problems, but my schema allowed only one category. So the format was right, and one problem was lost. I found it with my test messages.
+</details>
 
 **6. How would you test that a prompt still works after you change it?**
-I treat a prompt like code. A small change can break something else. So I keep a fixed set of test messages, and I rerun all of them after every prompt change. I check two things. Did my change fix what I wanted? And did it break anything that worked before? I did this in my practice project. I had 5 test messages. My first prompt marked 4 of 5 as high urgency. So I added a meaning for high, medium and low to the prompt. Then I reran all 5. The fix worked: two messages moved to medium. But something else changed. One message had two problems, and its category flipped from shipping to account. I only changed the urgency rules, and the category changed too. I saw it only because I reran all 5. Right now I compare the results by hand. The next step is to make it automatic: save the expected answer for each message, and let a test fail when a result is different.
+
+I treat a prompt like code. I keep a fixed set of test messages with the answers I expect, and I run all of them after every change. I check two things: did the change fix what I wanted, and did it break something that worked before? A small change in one rule can change other answers too.
+
+*Remember: same messages, every change: fixed? broken?*
+
+<details>
+<summary>More detail</summary>
+
+- *Why run all of them?* The new problem is often in a message I was not thinking about.
+- *How do you make it automatic?* Save the expected answer for each message, and let a test fail when the result is different.
+- *My example:* I changed only the urgency rules. The urgency got better, but the category of one message changed too. I saw it only because I ran all 5 again. I compared them by hand. The automatic version is my next step.
+</details>
 
 ## Practice questions
 

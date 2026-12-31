@@ -122,7 +122,7 @@ There is no perfect size, so I look at three things: the model's input limit, th
 
 **3. Why use pgvector instead of a separate vector database?**
 
-A vector database stores embeddings and quickly finds the ones closest to a query vector. I chose pgvector because I was already using PostgreSQL, and pgvector is an extension that adds vector search to it. So I have one system to run and secure, and I can combine vector search with normal SQL filters, like language or customer. If I saw a real scaling problem later, I would look at a separate vector database.
+A vector database stores embeddings and quickly finds the ones closest to a query vector. pgvector is an extension that adds this to PostgreSQL. So if the team already uses PostgreSQL, I would start with pgvector: there is one system to run and secure, and I can combine vector search with normal SQL filters, like language or customer. If I saw a real scaling problem later, I would look at a separate vector database.
 
 *Remember: store + find the closest. One system + SQL filters.*
 

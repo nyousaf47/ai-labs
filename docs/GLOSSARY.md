@@ -114,3 +114,13 @@ Added when a topic is done. Grouped by topic, newest last.
 | Grounding | Making the model answer only from given facts, not from memory | T05 | System prompt + citation check |
 | Query plan | How Postgres will run a query: which index, which scan. `EXPLAIN` shows it | T05 | `vector_plan()` in `pg_search.py` |
 | Sequential scan | Postgres reads every row. Cheaper than an index for small tables | T05 | 40 rows: Seq Scan cost 21.22 vs HNSW 44.30 |
+| Query rewriting | An LLM turns a short or unclear question into a full one before the search: "And for express?" becomes "How much does express delivery cost?" | T05 | Lesson section 10; not built yet |
+| Fine-tuning | Training an existing model a little more with our own examples. It changes how the model behaves; RAG changes what it reads | T05 | Lesson section 11; not used |
+| Pipeline | A fixed list of steps, where each step gives its result to the next one | T05 | Lesson section 2 |
+| Ingestion pipeline | Prepares documents before any question: load, cut, embed, store. Runs again when a document changes | T05 | `ingest.py` |
+| Retrieval pipeline | Finds the best chunks for a question: search, merge, rerank | T05 | `pg_search.py`, `hybrid.py`, `rerank.py` |
+| Generation pipeline | Builds the prompt from the chunks, calls the LLM and checks the reply | T05 | `answer.py` |
+| Vanilla RAG | The basic version: one vector search, then the LLM. Also called naive or baseline RAG | T05 | Lesson section 12 |
+| Advanced RAG | The same fixed flow with better steps, like hybrid search and reranking | T05 | What we built |
+| Agentic RAG | An agent decides if, where and how often to search. Search is a tool it can call | T05 | Not built yet; search becomes a tool in T06 |
+| GraphRAG | RAG that uses a graph of people and things and how they connect, made from the documents | T05 | Lesson section 12; not built |

@@ -124,3 +124,26 @@ A topic is added when it is done, newest last.
 | **HNSW** | An approximate index: a graph in layers, from long jumps to short steps |
 | **Recall, recall@k** | Of the right results, how many we found. Recall@k: how often the right chunk is in the top k |
 | **Changing the model** | Embed everything again. Old and new vectors cannot be compared |
+
+## [T05 — RAG: hybrid search, reranking, citations](../05-rag/LESSON.md)
+
+| Idea | In short |
+|---|---|
+| **RAG** | Find the right text first, then the LLM answers only from it. An open-book exam |
+| **Why RAG** | Private documents, new facts, less guessing, and sources. Very short documents can go straight into the prompt |
+| **Three pipelines** | Ingestion prepares the documents, in the background. Retrieval finds the chunks and generation writes the answer, for every question |
+| **Retrieval and generation** | The search half and the answer half. An answer can only be as good as the chunks we send |
+| **BM25** | Keyword scoring: rare words count more, repeating a word helps less each time, long texts get no free points |
+| **Full-text search** | Keyword search in a database, with clean words: lowercase, no small words, word roots |
+| **Hybrid search** | Run keyword and vector search, then merge. Exact words and meaning |
+| **Reciprocal rank fusion** | Merge by place, not by score: each list gives 1 / (60 + rank) |
+| **Bi-encoder and cross-encoder** | One reads each text alone and is fast. The other reads both texts together and is more accurate, but slow |
+| **Reranker** | Sorts a short list again, more carefully. It cannot bring back a chunk that search missed |
+| **Chunk ids and citations** | Every chunk we send has an id. The model cites it, and code checks that we really sent it |
+| **A citation is not proof** | The source can be right and a detail still wrong. That needs evals |
+| **"I don't know"** | Allow it in the prompt, and test it with questions that have no answer |
+| **Wrong answer** | Look at the chunks. Not sent: retrieval. Sent: generation |
+| **Better retrieval** | Measure, then fix documents, chunks, hybrid, reranker. One change at a time |
+| **When not RAG** | Live data: a tool. A few rules: the prompt. Behaviour: the prompt or fine-tuning |
+| **Types of RAG** | Vanilla: one vector search. Advanced: better steps. Agentic: an agent decides when to search. GraphRAG: uses connections |
+| **Query plan** | `EXPLAIN` shows how Postgres runs a query. For small tables it reads every row, and that is right |

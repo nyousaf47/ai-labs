@@ -37,9 +37,16 @@ Model answers are in each topic's `NOTES.md`, under "Model answers".
 | T04-Q8 | How does semantic search work, from document to result? | [notes](../04-embeddings/NOTES.md#model-answers) |
 | T04-Q9 | Keyword search or semantic search: when do you use which? | [notes](../04-embeddings/NOTES.md#model-answers) |
 | T04-Q10 | How do you measure if search is good? | [notes](../04-embeddings/NOTES.md#model-answers) |
-| T05-Q1 | Explain RAG to a non-technical client. | [notes](../notes/T05_RAG_RETRIEVAL.md) |
-| T05-Q2 | Why use hybrid search instead of only vector search? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
-| T05-Q3 | What does a reranker do, and what does it cost? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
-| T05-Q4 | How do you stop the model from making up an answer? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
-| T05-Q5 | A client says the bot gives wrong answers. How do you find out if it is retrieval or generation? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
-| T05-Q6 | When is RAG the wrong choice? | [notes](../notes/T05_RAG_RETRIEVAL.md) |
+| T05-Q1 | Explain RAG to a non-technical client. | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q2 | Why use hybrid search instead of only vector search? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q3 | What does a reranker do, and what does it cost? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q4 | How do you stop the model from making up an answer? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q5 | A client says the bot gives wrong answers. How do you find out if it is retrieval or generation? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q6 | When is RAG the wrong choice? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q7 | How does RAG work, step by step? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q8 | What is BM25? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q9 | How do you improve bad retrieval? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q10 | RAG or fine-tuning: when do you use which? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q11 | Why do we need RAG? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q12 | What are the ingestion, retrieval and generation pipelines? | [notes](../05-rag/NOTES.md#model-answers) |
+| T05-Q13 | What is vanilla RAG, and what other types of RAG are there? | [notes](../05-rag/NOTES.md#model-answers) |
