@@ -2,7 +2,7 @@
 
 Status: DRAFT. Refreshed before the topic starts.
 
-**Goal:** rebuild the T06 agent as a LangGraph graph with saved state and a pause for a human. Explain graphs, state, checkpoints and human-in-the-loop in an interview.
+**Goal:** rebuild the T06.1 agent (the loop and its step machine) as a LangGraph graph with saved state and a pause for a human. Explain graphs, state, checkpoints and human-in-the-loop in an interview.
 
 ## 1. Learn (1 h)
 
@@ -20,7 +20,7 @@ Read only the parts named.
 
 Code: product repo (`src/`, `tests/`). Lab folder: `07-langgraph/`. Groq, and the T04 database.
 
-1. `graph_basic.py`: the T06 agent as a graph: state with messages, a model node, a tool node, an edge that ends when there are no tool calls. Same 5 scenarios as T06.
+1. `graph_basic.py`: the T06 agent as a graph: state with messages and the T06.1 `step` field, a model node, a tool node, an edge that ends when there are no tool calls. Same 5 scenarios as T06.
 2. `graph_routed.py`: add a triage node first (T02). Route by category: help question → RAG answer (T05), order → tools, angry or urgent → handover.
 3. Memory: add the Postgres checkpointer. Use a `thread_id` per customer. Stop the script, start it again, and continue the same chat.
 4. Human handover: before `create_ticket`, call `interrupt()` with the draft ticket. Resume with approve, edit or reject from the terminal.
@@ -33,7 +33,7 @@ Build in small pieces and explain each piece out loud before committing.
 
 `07-langgraph/README.md` (spoken, section by section):
 - the graph picture: each node and edge in one line
-- what LangGraph gave you that your T06 loop did not, and what it hides
+- what LangGraph gave you that your T06 loop and T06.1 step machine did not, and what it hides
 - how the chat survives a restart (checkpointer, thread id)
 - how the human handover works
 

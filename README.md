@@ -21,7 +21,7 @@ A hands-on course for full stack developers who want to build AI agents. Topic b
 
 | Section | Topics | What you learn | Exam |
 |---|:---:|---|:---:|
-| 🧱 **AI foundations** | T00⁠–⁠T07 | Python, LLM calls, RAG, tool calling, LangGraph | — |
+| 🧱 **AI foundations** | T00⁠–⁠T07 | Python, LLM calls, RAG, tool calling, state machines, LangGraph | — |
 | 🎙️ **Voice agents** | T08⁠–⁠T11 | Speech, LiveKit, phone calls | — |
 | 🛡️ **Production** | T12⁠–⁠T14 | Evals, guardrails, cost, tracing | — |
 | ☁️ **AWS core** | T15⁠–⁠T22 | IAM, Terraform, Lambda, ECS, S3, Aurora | SAA‑C03 |
@@ -31,13 +31,13 @@ A hands-on course for full stack developers who want to build AI agents. Topic b
 
 ## 📚 Topics
 
-The [roadmap](ROADMAP.md) lists all 37 topics and the stack. Every topic starts as a plan in [`topics/`](topics/), and the plans stay there as written. When a topic is published, it gets its own folder, such as `00-python-basics/`, with what we learned and built.
+The [roadmap](ROADMAP.md) lists all 38 topics and the stack. Every topic starts as a plan in [`topics/`](topics/), and the plans stay there as written. When a topic is published, it gets its own folder, such as `00-python-basics/`, with what we learned and built.
 
 ## 🗂 Repo structure
 
 ```text
 ai-labs/
-├── ROADMAP.md           All 37 topics and the stack
+├── ROADMAP.md           All 38 topics and the stack
 ├── topics/              The plan for every topic, written before it starts
 ├── NN-name/             One folder per published topic: lesson, notes, code, tests
 ├── docs/                Glossary and interview question bank

@@ -30,7 +30,7 @@
 | API keys | `.env` file, git-ignored | The repo is public: a key must never be committed |
 | API | FastAPI | Standard Python API framework for AI services |
 | Vector store | PostgreSQL + pgvector in Docker | Free locally; the same database runs on AWS Aurora later |
-| Agents | Plain Python first (T06), then LangGraph (T07) | Learn what the framework hides, then use it |
+| Agents | Plain Python first (T06), state machine control (T06.1), then LangGraph (T07) | Learn what the framework hides, then use it |
 | Voice | LiveKit Agents (T09–T11) | Open-source framework for real-time voice agents |
 | Evals | pytest + DeepEval | Tests for normal code and for AI answers |
 | Tracing | Langfuse (self-hosted in Docker) | Free locally; shows every LLM call, its tokens and cost |
@@ -50,6 +50,7 @@ LangChain is used only where LangGraph needs it. No other frameworks.
 | T04 | Embeddings and chunking (pgvector) |
 | T05 | RAG retrieval: hybrid search, reranking, citations |
 | T06 | Tool calling and the agent loop (plain Python) |
+| T06.1 | State machines: control the agent (plain Python) |
 | T07 | Agents with LangGraph: state, nodes, human handover |
 | **A2. Voice agents** (free: LiveKit local, Groq speech; phone option checked at T11) | |
 | T08 | Voice basics: speech-to-text, text-to-speech, latency |
